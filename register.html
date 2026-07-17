@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusShield XDR — Create Banking Profile</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+            padding: 1.5rem;
+        }
+        .auth-card {
+            max-width: 460px;
+            width: 100%;
+            padding: 2.5rem 2rem;
+        }
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .auth-logo i {
+            font-size: 2.5rem;
+            color: var(--cyan);
+            filter: drop-shadow(0 0 10px var(--cyan));
+            margin-bottom: 0.75rem;
+        }
+        .auth-title {
+            font-family: var(--font-sans);
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 0.25rem;
+        }
+        .auth-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            letter-spacing: 1px;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .input-group {
+            position: relative;
+        }
+        .input-group i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.85rem;
+            outline: none;
+            transition: var(--transition);
+        }
+        .input-group input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+        .auth-btn {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        .auth-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        .auth-footer a {
+            color: var(--cyan);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .auth-footer a:hover {
+            color: #fff;
+            filter: drop-shadow(0 0 4px var(--cyan));
+        }
+        .alert-box {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid transparent;
+            font-family: var(--font-mono);
+        }
+        .alert-error {
+            background-color: var(--red-dim);
+            color: var(--red);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+    </style>
+</head>
+<body class="soc-theme">
+    <div class="auth-container">
+        <div class="auth-card glassmorphic">
+            <div class="auth-logo">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div class="auth-title">NEXUS<span class="brand-highlight">SHIELD</span></div>
+                <div class="auth-subtitle">CREATE BANKING ACCOUNT</div>
+            </div>
+
+            <!-- Flash messages -->
+            {% if error %}
+                <div class="alert-box alert-error">
+                    <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+                </div>
+            {% endif %}
+
+            <form action="/register" method="POST">
+                <div class="form-group">
+                    <label for="name">FULL LEGAL NAME</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="name" name="name" placeholder="Johnathan Doe" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">E-MAIL ADDRESS</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="email" name="email" placeholder="john.doe@nexusshield-bank.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="mobile">MOBILE PHONE NUMBER</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="text" id="mobile" name="mobile" placeholder="+1-555-0155" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">PASSWORD</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="password" name="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-outline auth-btn">
+                    <i class="fa-solid fa-user-plus"></i> Compile & Open Profile
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span>Already registered? <a href="/login">Authenticate Portal</a></span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

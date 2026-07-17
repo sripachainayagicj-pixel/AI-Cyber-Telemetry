@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusShield XDR — Banking Threat Intelligence SOC</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Styleheet -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="soc-theme">
+
+    <!-- Outer Loading Screen -->
+    <div id="loader" class="loader-overlay">
+        <div class="loader-content">
+            <i class="fa-solid fa-shield-halved fa-spin loader-icon"></i>
+            <h2 class="loader-title">NEXUSSHIELD XDR</h2>
+            <p class="loader-status">Correlating telemetry logs and transactions...</p>
+            <div class="loader-bar"><div class="loader-progress"></div></div>
+        </div>
+    </div>
+
+    <!-- Main Grid Layout -->
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-shield-halved shield-glow"></i>
+                    <span class="brand-text">NEXUS<span class="brand-highlight">SHIELD</span></span>
+                </div>
+                <div class="brand-subtext">BANKING XDR PLATFORM</div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>SOC Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="telemetry">
+                    <i class="fa-solid fa-network-wired"></i>
+                    <span>Cyber Telemetry</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="transactions">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span>Transaction Ledger</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="ai-engine">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>AI Behaviour Engine</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="quantum-shield">
+                    <i class="fa-solid fa-atom"></i>
+                    <span>Quantum Guard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="analytics">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>Analytics Center</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="import-center">
+                    <i class="fa-solid fa-file-import"></i>
+                    <span>Data Import Center</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="admin">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Admin Controls</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile-widget">
+                    <div class="avatar"><i class="fa-solid fa-user-tie"></i></div>
+                    <div class="user-info">
+                        <div class="username">SecOps Analyst</div>
+                        <div class="user-role font-mono" style="margin-bottom: 0.25rem;">ID: SEC-4029</div>
+                        <a href="/logout" class="text-red font-mono" style="font-size: 0.7rem; text-decoration: none;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Body -->
+        <main class="main-content">
+            
+            <!-- Top Navigation Bar -->
+            <header class="top-nav">
+                <div class="top-nav-left">
+                    <h1 id="page-title" class="page-title">Banking Security Operations Center</h1>
+                    <div class="status-indicator">
+                        <span class="pulse-dot green"></span>
+                        <span class="status-text font-mono">CORRELATION ENGINE: ACTIVE</span>
+                    </div>
+                    <!-- View Filter Dropdown -->
+                    <div class="source-filter-widget font-mono" style="margin-left: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span class="text-secondary" style="font-size: 0.75rem;">VIEW:</span>
+                        <select id="soc-source-filter" class="filter-select font-mono" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; background: rgba(0, 0, 0, 0.5); border: 1px solid var(--border-glow); border-radius: 4px; color: var(--cyan); outline: none; cursor: pointer; font-weight: bold;">
+                            <option value="demo">DEMO DATA</option>
+                            <option value="imported">IMPORTED DATA</option>
+                            <option value="combined">COMBINED VIEW</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="top-nav-right">
+                    <!-- Global Search Bar -->
+                    <div class="search-bar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="global-search" placeholder="Search by customer, IP, txn ID...">
+                    </div>
+                    
+                    <!-- Notification Bell Dropdown -->
+                    <div class="notification-bell" id="bell-container">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="badge" id="notification-count">0</span>
+                        <div class="notification-dropdown" id="notif-dropdown">
+                            <div class="dropdown-header">
+                                <span>LIVE RISK ALERTS</span>
+                                <a href="#" id="clear-notifications" class="clear-btn">Clear</a>
+                            </div>
+                            <div class="dropdown-list" id="notif-list">
+                                <!-- Dynamic notifications go here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Inner Views Grid -->
+            <div class="content-body">
+                
+                <!-- 1. DASHBOARD VIEW -->
+                <div class="tab-view active" id="view-dashboard">
+                    <!-- Core KPI Metrics -->
+                    <section class="metrics-grid">
+                        <div class="metric-card glassmorphic">
+                            <div class="card-icon cyan-glow"><i class="fa-solid fa-users"></i></div>
+                            <div class="card-content">
+                                <span class="card-label">Total Customers</span>
+                                <h3 class="card-value font-mono" id="stat-customers">-</h3>
+                            </div>
+                        </div>
+                        <div class="metric-card glassmorphic">
+                            <div class="card-icon cyan-glow"><i class="fa-solid fa-user-check"></i></div>
+                            <div class="card-content">
+                                <span class="card-label">Active Users (48h)</span>
+                                <h3 class="card-value font-mono" id="stat-active">-</h3>
+                            </div>
+                        </div>
+                        <div class="metric-card glassmorphic">
+                            <div class="card-icon emerald-glow"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                            <div class="card-content">
+                                <span class="card-label">Today's Transactions</span>
+                                <h3 class="card-value font-mono" id="stat-txns">-</h3>
+                            </div>
+                        </div>
+                        <div class="metric-card glassmorphic">
+                            <div class="card-icon red-glow"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="card-content">
+                                <span class="card-label">Active Fraud Alerts</span>
+                                <h3 class="card-value font-mono text-red" id="stat-alerts">-</h3>
+                            </div>
+                        </div>
+                        <div class="metric-card glassmorphic">
+                            <div class="card-icon red-glow"><i class="fa-solid fa-radiation"></i></div>
+                            <div class="card-content">
+                                <span class="card-label">Quantum Alerts</span>
+                                <h3 class="card-value font-mono text-orange" id="stat-quantum-alerts">-</h3>
+                            </div>
+                        </div>
+                        <div class="metric-card glassmorphic">
+                            <div class="card-icon cyan-glow"><i class="fa-solid fa-shield-heart"></i></div>
+                            <div class="card-content">
+                                <span class="card-label">Threat Intel Score</span>
+                                <h3 class="card-value font-mono" id="stat-intel-score">-</h3>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Interactive Simulation & Live Feed Grid -->
+                    <div class="dashboard-grid">
+                        
+                        <!-- Threat Simulation Panel -->
+                        <div class="grid-card glassmorphic col-4">
+                            <div class="card-header">
+                                <h2><i class="fa-solid fa-vial-virus text-cyan"></i> Real-time Threat Simulator</h2>
+                                <span class="badge badge-cyan font-mono">DEMO PANEL</span>
+                            </div>
+                            <p class="card-desc">Simulate targeted banking cyber attacks to view live machine learning detections, risk score variations, explainable AI diagnostics, and automated actions in the SOC feed.</p>
+                            
+                            <div class="simulation-actions">
+                                <button class="btn btn-danger sim-btn" data-type="impossible_travel">
+                                    <i class="fa-solid fa-plane-slash"></i> Impossible Travel Attack
+                                </button>
+                                <button class="btn btn-warning sim-btn" data-type="brute_force">
+                                    <i class="fa-solid fa-key"></i> Brute Force Login
+                                </button>
+                                <button class="btn btn-warning sim-btn" data-type="credential_stuffing">
+                                    <i class="fa-solid fa-server"></i> Credential Stuffing
+                                </button>
+                                <button class="btn btn-danger sim-btn" data-type="large_transaction">
+                                    <i class="fa-solid fa-credit-card"></i> Large Transaction Fraud
+                                </button>
+                                <button class="btn btn-critical sim-btn" data-type="quantum_hndl">
+                                    <i class="fa-solid fa-atom"></i> HNDL Quantum Attack
+                                </button>
+                            </div>
+                            <div id="sim-status" class="simulation-status font-mono">
+                                <span>SYSTEM STATUS: WALLED INTRUSION PROTECTION ENFORCED</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Threat Feed -->
+                        <div class="grid-card glassmorphic col-8">
+                            <div class="card-header">
+                                <h2><i class="fa-solid fa-rss text-red pulse-dot"></i> Live Correlated Security Alerts</h2>
+                                <div class="card-actions">
+                                    <button class="btn btn-sm btn-outline" id="refresh-alerts"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+                                </div>
+                            </div>
+                            <div class="table-container">
+                                <table class="soc-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Timestamp</th>
+                                            <th>Customer Name</th>
+                                            <th>Threat Pattern</th>
+                                            <th>Risk Score</th>
+                                            <th>Automation Action</th>
+                                            <th>Investigation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="alerts-feed-body">
+                                        <!-- Dynamic Alerts -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. CYBER TELEMETRY VIEW -->
+                <div class="tab-view" id="view-telemetry">
+                    <div class="grid-card glassmorphic">
+                        <div class="card-header flex-column">
+                            <div class="header-main">
+                                <h2><i class="fa-solid fa-network-wired text-cyan"></i> Real-time Cybersecurity Telemetry</h2>
+                                <div class="filters">
+                                    <select id="telemetry-filter-status" class="filter-select">
+                                        <option value="">All Statuses</option>
+                                        <option value="Success">Success</option>
+                                        <option value="Failed">Failed</option>
+                                        <option value="Blocked">Blocked</option>
+                                    </select>
+                                    <input type="text" id="telemetry-filter-loc" class="filter-input" placeholder="Filter by Location...">
+                                </div>
+                            </div>
+                            <p class="card-desc">Continuous capture of login events, IP routing, device footprints, browser user-agents, network VPN status, and failed login counts.</p>
+                        </div>
+                        <div class="table-container">
+                            <table class="soc-table">
+                                <thead>
+                                    <tr>
+                                        <th>Login Time</th>
+                                        <th>Customer</th>
+                                        <th>Location</th>
+                                        <th>IP Address</th>
+                                        <th>OS / Device</th>
+                                        <th>Browser</th>
+                                        <th>Network Type</th>
+                                        <th>Failures</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="telemetry-table-body">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. TRANSACTION LEDGER VIEW -->
+                <div class="tab-view" id="view-transactions">
+                    <div class="grid-card glassmorphic">
+                        <div class="card-header flex-column">
+                            <div class="header-main">
+                                <h2><i class="fa-solid fa-receipt text-cyan"></i> Banking Transactions Ledger</h2>
+                                <div class="filters">
+                                    <select id="txn-filter-status" class="filter-select">
+                                        <option value="">All Statuses</option>
+                                        <option value="Approved">Approved</option>
+                                        <option value="Blocked">Blocked</option>
+                                        <option value="Held">Held</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <p class="card-desc">Real-time ledger containing amount limits, transaction classification, receiver account hashes, and geo-transaction validation correlated with device location.</p>
+                        </div>
+                        <div class="table-container">
+                            <table class="soc-table">
+                                <thead>
+                                    <tr>
+                                        <th>Transaction ID</th>
+                                        <th>Customer Name</th>
+                                        <th>Amount</th>
+                                        <th>Type</th>
+                                        <th>Sender</th>
+                                        <th>Receiver</th>
+                                        <th>Location</th>
+                                        <th>Transaction Time</th>
+                                        <th>Payment Method</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-table-body">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. AI BEHAVIOUR ENGINE VIEW -->
+                <div class="tab-view" id="view-ai-engine">
+                    <div class="ai-profile-container">
+                        <!-- Left Panel: Profile Selection -->
+                        <div class="grid-card glassmorphic col-4">
+                            <div class="card-header">
+                                <h2><i class="fa-solid fa-users-gear text-cyan"></i> Select Customer Profile</h2>
+                            </div>
+                            <div class="form-group select-widget">
+                                <label for="ai-customer-select">Choose monitored customer:</label>
+                                <select id="ai-customer-select" class="filter-select full-width">
+                                    <option value="">Loading customers...</option>
+                                </select>
+                            </div>
+                            <div class="profile-details-box" id="profile-details-pane">
+                                <p class="text-muted">Select a customer profile to display their baseline normal behavior models, calculated similarity percentages, and feature drift indexes.</p>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Behavioral Analytics -->
+                        <div class="grid-card glassmorphic col-8" id="ai-diagnostics-pane">
+                            <div class="card-header">
+                                <h2><i class="fa-solid fa-dna text-emerald"></i> AI Behavioral Fingerprint</h2>
+                                <span class="badge badge-emerald font-mono">STABLE BASELINE</span>
+                            </div>
+                            <div class="ai-empty-state">
+                                <i class="fa-solid fa-brain-circuit empty-icon"></i>
+                                <h3>No Customer Selected</h3>
+                                <p>Choose a customer from the dropdown to check their correlated telemetry-transaction historical model.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. QUANTUM SHIELD VIEW -->
+                <div class="tab-view" id="view-quantum-shield">
+                    <div class="dashboard-grid">
+                        <!-- Left: Status card -->
+                        <div class="grid-card glassmorphic col-4">
+                            <div class="card-header">
+                                <h2><i class="fa-solid fa-atom text-orange"></i> Cryptographic Posture</h2>
+                            </div>
+                            <div class="quantum-readiness-widget text-center">
+                                <div class="quantum-readiness-circle">
+                                    <span class="readiness-value font-mono text-red">VULNERABLE</span>
+                                    <span class="readiness-label">Quantum Security Index</span>
+                                </div>
+                            </div>
+                            <div class="quantum-metrics-box">
+                                <div class="q-metric-row">
+                                    <span>HNDL Risks Logged:</span>
+                                    <span class="text-orange font-mono font-bold" id="q-hndl-count">0</span>
+                                </div>
+                                <div class="q-metric-row">
+                                    <span>Certificate Anomaly Rate:</span>
+                                    <span class="text-red font-mono font-bold">14.2%</span>
+                                </div>
+                                <div class="q-metric-row">
+                                    <span>PQC Standard Migration:</span>
+                                    <span class="text-muted font-mono">0% (In Planning)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="pqc-recommendation-card">
+                                <h3><i class="fa-solid fa-lightbulb text-orange"></i> PQC Target Recommendation</h3>
+                                <p>Upgrade central database tables and HSM modules immediately to <strong>ML-KEM (Kyber-1024)</strong> to thwart prospective <strong>Harvest Now Decrypt Later (HNDL)</strong> decryption pipelines.</p>
+                            </div>
+                        </div>
+
+                        <!-- Right: Quantum Alerts Log -->
+                        <div class="grid-card glassmorphic col-8">
+                            <div class="card-header">
+                                <h2><i class="fa-solid fa-radiation text-orange"></i> Quantum Telemetry Alerts</h2>
+                                <span class="badge badge-orange font-mono">ACTIVE DECRYPTION THREATS</span>
+                            </div>
+                            <div class="table-container">
+                                <table class="soc-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Timestamp</th>
+                                            <th>Attack Indicator</th>
+                                            <th>Threat Risk</th>
+                                            <th>Readiness State</th>
+                                            <th>Remediation Target</th>
+                                            <th>Details</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="quantum-alerts-table">
+                                        <!-- Dynamic -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. ANALYTICS CENTER VIEW -->
+                <div class="tab-view" id="view-analytics">
+                    <div class="charts-grid">
+                        <div class="chart-card glassmorphic">
+                            <h3><i class="fa-solid fa-chart-line text-cyan"></i> Daily Transaction Volume</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-daily-txns"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card glassmorphic">
+                            <h3><i class="fa-solid fa-chart-pie text-cyan"></i> Threat Pattern Distribution</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-threat-cats"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card glassmorphic">
+                            <h3><i class="fa-solid fa-laptop text-cyan"></i> Device Usage distribution</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-devices"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card glassmorphic">
+                            <h3><i class="fa-solid fa-globe text-cyan"></i> Core Login Locations</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-locations"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card glassmorphic">
+                            <h3><i class="fa-solid fa-shield-virus text-cyan"></i> Mitigation Performance</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-mitigated"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card glassmorphic">
+                            <h3><i class="fa-solid fa-compass text-cyan"></i> Browser Fingerprints</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-browsers"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. DATA IMPORT CENTER VIEW -->
+                <div class="tab-view" id="view-import-center">
+                    <style>
+                        .upload-zone-wrapper {
+                            border: 2px dashed var(--border-glow);
+                            border-radius: 12px;
+                            padding: 3rem 2rem;
+                            text-align: center;
+                            background: rgba(255, 255, 255, 0.02);
+                            cursor: pointer;
+                            transition: var(--transition);
+                            margin-top: 1rem;
+                        }
+                        .upload-zone-wrapper:hover, .upload-zone-wrapper.dragover {
+                            border-color: var(--cyan);
+                            background: rgba(0, 240, 255, 0.05);
+                            box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);
+                        }
+                        .upload-icon {
+                            font-size: 3rem;
+                            color: var(--text-secondary);
+                            margin-bottom: 1rem;
+                            transition: var(--transition);
+                        }
+                        .upload-zone-wrapper:hover .upload-icon {
+                            color: var(--cyan);
+                            transform: translateY(-5px);
+                            filter: drop-shadow(0 0 8px var(--cyan));
+                        }
+                        .upload-btn-row {
+                            margin-top: 1.5rem;
+                        }
+                        .upload-file-info {
+                            margin-top: 1rem;
+                            font-size: 0.85rem;
+                        }
+                        .preview-panel {
+                            background: rgba(255, 255, 255, 0.01);
+                            border: 1px solid var(--border-glow);
+                            border-radius: 8px;
+                            padding: 1.5rem;
+                        }
+                        .validation-summary {
+                            padding: 1rem;
+                            background: rgba(0, 0, 0, 0.3);
+                            border-left: 4px solid var(--cyan);
+                            border-radius: 4px;
+                            font-size: 0.8rem;
+                        }
+                        .validation-summary.has-errors {
+                            border-left-color: var(--red);
+                        }
+                        .cell-invalid {
+                            background: rgba(239, 68, 68, 0.25) !important;
+                            color: var(--red) !important;
+                            font-weight: bold;
+                            position: relative;
+                        }
+                    </style>
+
+                    <div class="grid-card glassmorphic">
+                        <div class="card-header flex-column">
+                            <div class="header-main">
+                                <h2><i class="fa-solid fa-file-import text-cyan"></i> Data Import Center</h2>
+                                <span class="badge badge-cyan font-mono">SOC ENTERPRISE EXTENSION</span>
+                            </div>
+                            <p class="card-desc">Upload external client banking logs in Excel (.xlsx) or CSV (.csv) format. NexusShield XDR will validate headers, display previews, execute AI behavioral profiling, and load alerts instantly.</p>
+                        </div>
+                        
+                        <!-- Upload Box -->
+                        <div class="upload-zone-wrapper" id="upload-zone">
+                            <div class="upload-zone">
+                                <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                                <h3>Drag & Drop Banking Log File</h3>
+                                <p class="text-muted" style="margin-top: 0.25rem;">Supports Excel (.xlsx) and CSV (.csv) up to 25MB</p>
+                                <div class="upload-btn-row">
+                                    <input type="file" id="import-file-input" accept=".csv, .xlsx" style="display: none;">
+                                    <button class="btn btn-outline" onclick="document.getElementById('import-file-input').click()">
+                                        <i class="fa-solid fa-folder-open"></i> Select File
+                                    </button>
+                                </div>
+                                <div class="upload-file-info font-mono text-cyan" id="upload-file-info"></div>
+                            </div>
+                        </div>
+
+                        <!-- Validation & Preview Panel -->
+                        <div class="preview-panel" id="preview-panel" style="display: none; margin-top: 1.5rem;">
+                            <div class="preview-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                                <h3 style="font-size: 1rem; font-weight: 700; color: #fff;"><i class="fa-solid fa-list-check text-cyan"></i> Dataset Preview & Verification</h3>
+                                <div class="preview-actions" style="display: flex; gap: 0.5rem;">
+                                    <button class="btn btn-danger btn-sm" id="cancel-import-btn"><i class="fa-solid fa-trash-can"></i> Clear</button>
+                                    <button class="btn btn-emerald btn-sm" id="execute-import-btn"><i class="fa-solid fa-circle-check"></i> Import & Run AI Analysis</button>
+                                </div>
+                            </div>
+                            
+                            <div class="validation-summary font-mono" id="validation-summary" style="margin-bottom: 1.25rem; line-height: 1.4;">
+                                <!-- Validation output summary -->
+                            </div>
+                            
+                            <div class="table-container" style="max-height: 350px; overflow-y: auto;">
+                                <table class="soc-table" id="preview-table">
+                                    <thead>
+                                        <tr id="preview-table-header">
+                                            <!-- Dynamically generated heads -->
+                                        </tr>
+                                    </thead>
+                                    <tbody id="preview-table-body">
+                                        <!-- Row previews -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. ADMIN CONTROLS VIEW -->
+                <div class="tab-view" id="view-admin">
+                    <div class="admin-panel-grid">
+                        <!-- Left Panel: Tools -->
+                        <div class="grid-card glassmorphic col-6">
+                            <div class="card-header">
+                                <h2><i class="fa-solid fa-screwdriver-wrench text-cyan"></i> SOC Administration Toolkit</h2>
+                            </div>
+                            <div class="admin-utility-group">
+                                <h3>Data Management & Simulation</h3>
+                                <p class="text-muted">Re-populate database tables with standard 105 customer records, seed random login telemetry, and retrain the Scikit-Learn anomaly detector from scratch.</p>
+                                <button class="btn btn-warning" id="admin-db-reset">
+                                    <i class="fa-solid fa-database"></i> Reset & Reseed Database + Retrain AI Model
+                                </button>
+                                <div id="admin-reset-status" class="admin-status font-mono"></div>
+                            </div>
+                            
+                            <hr class="divider">
+                            
+                            <div class="admin-utility-group">
+                                <h3>Threat Intelligence Export</h3>
+                                <p class="text-muted">Export current cybersecurity threat analytics, risk scores, and quantum vulnerabilities as structured reports.</p>
+                                <button class="btn btn-outline" id="admin-report-export">
+                                    <i class="fa-solid fa-file-export"></i> Download Threat Intelligence Report (JSON)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Customer Database -->
+                        <div class="grid-card glassmorphic col-6">
+                            <div class="card-header">
+                                <h2><i class="fa-solid fa-users text-cyan"></i> Monitored Customers Directory</h2>
+                            </div>
+                            <div class="table-container compact">
+                                <table class="soc-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Customer Name</th>
+                                            <th>Email Address</th>
+                                            <th>Normal Location</th>
+                                            <th>Risk Profile</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-customers-table">
+                                        <!-- Dynamic -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Slide-Out AI Insights Drawer Panel (Right Side Draw) -->
+            <div id="ai-drawer" class="ai-drawer">
+                <div class="drawer-header">
+                    <h3><i class="fa-solid fa-brain-circuit text-cyan"></i> AI Explainable Insight Panel</h3>
+                    <button class="close-drawer-btn" id="close-drawer-btn">&times;</button>
+                </div>
+                <div class="drawer-content" id="drawer-content-pane">
+                    <!-- Dynamic -->
+                </div>
+            </div>
+
+            <!-- Toast alert popup -->
+            <div id="toast-container" class="toast-container"></div>
+            
+        </main>
+    </div>
+
+    <!-- Core App JS -->
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/ai_details.js"></script>
+</body>
+</html>

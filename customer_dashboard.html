@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusShield Bank — Secure Customer Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        .cust-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+        .cust-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-glow);
+            margin-bottom: 2rem;
+        }
+        .cust-title-sec h1 {
+            font-family: var(--font-sans);
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #fff;
+        }
+        .cust-title-sec p {
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            margin-top: 0.25rem;
+        }
+        .cust-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+        .cust-col-4 { grid-column: span 4; }
+        .cust-col-8 { grid-column: span 8; }
+        .cust-col-12 { grid-column: span 12; }
+        
+        @media (max-width: 768px) {
+            .cust-col-4, .cust-col-8 { grid-column: span 12; }
+        }
+        
+        .cust-card {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        @media (max-width: 576px) {
+            .form-group-row { grid-template-columns: 1fr; }
+        }
+        .submit-btn-row {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .card-header h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .text-input, .select-input {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glow);
+            border-radius: 6px;
+            padding: 0.6rem 0.75rem;
+            color: #fff;
+            font-size: 0.85rem;
+            outline: none;
+            transition: var(--transition);
+        }
+        .text-input:focus, .select-input:focus {
+            border-color: var(--cyan);
+        }
+        .toast-banner {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid transparent;
+        }
+        .toast-error {
+            background-color: var(--red-dim);
+            color: var(--red);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+        .toast-success {
+            background-color: var(--emerald-dim);
+            color: var(--emerald);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+    </style>
+</head>
+<body class="soc-theme">
+    <div class="cust-container">
+        
+        <!-- Header Banner -->
+        <header class="cust-header">
+            <div class="cust-title-sec">
+                <h1>NEXUS<span class="brand-highlight">SHIELD</span> BANK</h1>
+                <p><i class="fa-solid fa-user-lock text-cyan"></i> SECURED CLIENT PORTAL</p>
+            </div>
+            <div>
+                <a href="/logout" class="btn btn-danger btn-sm">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout Session
+                </a>
+            </div>
+        </header>
+
+        <!-- Flash Alert Banners -->
+        {% if error %}
+            <div class="toast-banner toast-error">
+                <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+            </div>
+        {% endif %}
+        {% if message %}
+            <div class="toast-banner toast-success">
+                <i class="fa-solid fa-circle-check"></i> {{ message }}
+            </div>
+        {% endif %}
+
+        <div class="cust-grid">
+            
+            <!-- Left Side: Profile overview & updates -->
+            <div class="cust-col-4 cust-card glassmorphic">
+                <div class="card-header" style="margin-bottom: 1.25rem;">
+                    <h2><i class="fa-solid fa-address-card text-cyan"></i> Customer Profile Settings</h2>
+                </div>
+                
+                <form action="/dashboard/profile" method="POST" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="profile-name">Full Legal Name</label>
+                        <input type="text" id="profile-name" name="name" class="text-input" value="{{ user.name }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="profile-email">Email Address</label>
+                        <input type="email" id="profile-email" name="email" class="text-input" value="{{ user.email }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="profile-mobile">Mobile Number</label>
+                        <input type="text" id="profile-mobile" name="mobile" class="text-input" value="{{ user.mobile_number }}" required>
+                    </div>
+                    
+                    <div class="submit-btn-row">
+                        <button type="submit" class="btn btn-outline btn-sm">
+                            <i class="fa-solid fa-user-pen"></i> Update Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Side: Transfer Simulator -->
+            <div class="cust-col-8 cust-card glassmorphic">
+                <div class="card-header" style="margin-bottom: 1.25rem;">
+                    <h2><i class="fa-solid fa-money-bill-transfer text-emerald"></i> Dispatch Financial Transaction</h2>
+                </div>
+                <p class="card-desc" style="margin-bottom: 1rem;">Create a simulated transaction. Outgoing requests are processed in real-time through the **AI Behavior engine** and cybersecurity telemetry matching filters.</p>
+                
+                <form action="/dashboard/transaction" method="POST">
+                    <div class="form-group-row">
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label for="amount">TRANSACTION AMOUNT ($)</label>
+                            <input type="number" id="amount" name="amount" class="text-input" placeholder="250.00" min="1" step="0.01" required>
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label for="type">TRANSACTION TYPE</label>
+                            <select id="type" name="type" class="select-input" required>
+                                <option value="Transfer">Transfer Funds</option>
+                                <option value="Payment">Bill Payment</option>
+                                <option value="Withdrawal">ATM Withdrawal</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group-row">
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label for="receiver">RECEIVER ACCOUNT / LEGAL ENTITY</label>
+                            <input type="text" id="receiver" name="receiver" class="text-input" placeholder="Utility Co, Friend X, Crypto Exchange..." required>
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label for="payment_method">PAYMENT METHOD</label>
+                            <select id="payment_method" name="payment_method" class="select-input" required>
+                                <option value="Wire Transfer">Wire Transfer</option>
+                                <option value="Debit Card">Debit Card</option>
+                                <option value="Credit Card">Credit Card</option>
+                                <option value="Mobile Wallet">Mobile Wallet</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="submit-btn-row">
+                        <button type="submit" class="btn btn-outline btn-sm">
+                            <i class="fa-solid fa-paper-plane text-emerald"></i> Execute Secure Transfer
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Full Width: Transaction history -->
+            <div class="cust-col-12 cust-card glassmorphic" style="margin-top: 1.5rem;">
+                <div class="card-header" style="margin-bottom: 1.25rem;">
+                    <h2><i class="fa-solid fa-list-check text-cyan"></i> Historical Transaction Records</h2>
+                </div>
+                <div class="table-container">
+                    <table class="soc-table">
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Timestamp</th>
+                                <th>Receiver</th>
+                                <th>Amount</th>
+                                <th>Type</th>
+                                <th>Payment Method</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if txns %}
+                                {% for tx in txns %}
+                                    <tr>
+                                        <td class="font-mono text-cyan">{{ tx.transaction_id }}</td>
+                                        <td class="font-mono text-muted">{{ tx.transaction_time }}</td>
+                                        <td class="font-bold">{{ tx.receiver }}</td>
+                                        <td class="font-bold font-mono">${{ "%.2f"|format(tx.amount) }}</td>
+                                        <td>{{ tx.transaction_type }}</td>
+                                        <td>{{ tx.payment_method }}</td>
+                                        <td><i class="fa-solid fa-map-pin text-orange"></i> {{ tx.location }}</td>
+                                        <td>
+                                            {% if tx.status == 'Approved' %}
+                                                <span class="badge badge-emerald">{{ tx.status }}</span>
+                                            {% elif tx.status == 'Held' %}
+                                                <span class="badge badge-orange">{{ tx.status }}</span>
+                                            {% else %}
+                                                <span class="badge badge-red">{{ tx.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted font-mono" style="padding: 1.5rem;">No historical banking transactions recorded.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>
